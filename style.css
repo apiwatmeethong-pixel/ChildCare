@@ -1,0 +1,250 @@
+/* ==============================================================================
+   🛑 CRITICAL PDPA FIX: บังคับซ่อนองค์ประกอบระบบทั้งหมดอย่างเด็ดขาดจนกว่าจะได้รับอนุมัติสิทธิ์
+   ============================================================================== */
+.hidden { 
+  display: none !important; 
+}
+
+/* 🎨 PALETTE MANAGEMENT (Pastel Theme Design Token) */
+:root {
+  --bg-slate-50: #f8fafc;
+  --primary-pastel: #7da0fa;
+  --primary-pastel-hover: #6288e4;
+  --secondary-pastel: #e2eafc;
+  --pastel-blue: #e3f2fd;
+  --pastel-green: #e8f5e9;
+  --pastel-yellow: #ffffde;
+  --pastel-purple: #f3e5f5;
+  --text-slate-800: #1e293b;
+  --text-slate-700: #334155;
+  --border-soft: rgba(226, 232, 240, 0.8);
+}
+
+/* 🌐 GLOBAL APPLICATION BASE */
+body {
+  background-color: var(--bg-slate-50);
+  font-family: 'Sarabun', sans-serif;
+  color: var(--text-slate-800);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ⚡ UTILITY OVERRIDES & EXTENSIONS (Tailwind-like Support) */
+.font-bold { font-weight: 600 !important; }
+.text-xxs { font-size: 0.7rem !important; }
+.text-xs { font-size: 0.8rem !important; }
+.text-sm { font-size: 0.9rem !important; }
+.rounded-xl { border-radius: 12px !important; }
+.rounded-2xl { border-radius: 18px !important; }
+.pointer { cursor: pointer; }
+.w-full { width: 100%; }
+
+/* Vertical Spacing Utilities (ประกบแผงช่องไฟอย่างพอดี) */
+.space-y-1 > * + * { margin-top: 0.25rem; }
+.space-y-3 > * + * { margin-top: 0.75rem; }
+.space-y-4 > * + * { margin-top: 1rem; }
+
+/* 🛡️ SECURITY & LOADER GLASSMORPHISM */
+.loader-container {
+  position: fixed;
+  top: 0; left: 0; width: 100vw; height: 100vh;
+  background: rgba(255, 255, 255, 0.85);
+  状况: fixed;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* 🔑 AUTHENTICATION LAYER (LOGIN DESIGN) */
+.bg-login-pattern {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-w: 380px;
+  border: none;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04) !important;
+}
+
+/* 🎛️ CUSTOM FORM CONTROLS & FOCUS RINGS (แก้แสงฟ้าเข้มให้เป็นพาสเทลนุ่มนวล) */
+.form-control:focus, .form-select:focus {
+  border-color: var(--primary-pastel) !important;
+  box-shadow: 0 0 0 0.25rem rgba(125, 160, 250, 0.2) !important;
+}
+
+.btn-primary-pastel {
+  background-color: var(--primary-pastel);
+  border: none;
+  transition: all 0.25s ease-in-out;
+}
+
+.btn-primary-pastel:hover {
+  background-color: var(--primary-pastel-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(125, 160, 250, 0.3);
+}
+
+/* 💻 MAIN SYSTEM APPLICATION LAYOUT */
+.main-app-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* 🗂️ SIDEBAR CONTAINER (Glassmorphic Navigation) */
+#sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-right: 1px solid var(--border-soft);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--text-slate-700);
+  font-size: 0.88rem;
+  font-weight: 500;
+  border-radius: 12px;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.sidebar-btn:hover, .sidebar-btn.active {
+  background-color: var(--secondary-pastel);
+  color: var(--text-slate-800);
+  font-weight: 600;
+  transform: translateX(4px);
+}
+
+/* 📊 DASHBOARD SUMMARY CARDS (Pastel Metrics Design) */
+.card-pastel-blue   { background-color: var(--pastel-blue); border-left: 5px solid #42a5f5 !important; }
+.card-pastel-green  { background-color: var(--pastel-green); border-left: 5px solid #66bb6a !important; }
+.card-pastel-yellow { background-color: #ffffcc; border-left: 5px solid #ffca28 !important; }
+.card-pastel-purple { background-color: var(--pastel-purple); border-left: 5px solid #ab47bc !important; }
+
+.card-pastel-blue:hover, .card-pastel-green:hover, .card-pastel-yellow:hover, .card-pastel-purple:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05) !important;
+  transition: all 0.2s ease-in-out;
+}
+
+/* 📉 DATA TABLES & CONTAINERS POLISH */
+.table {
+  --bs-table-hover-bg: rgba(241, 245, 249, 0.6);
+}
+
+.table > :not(caption) > * > * {
+  border-bottom-color: rgba(226, 232, 240, 0.5);
+  padding: 0.65rem 0.75rem;
+}
+
+.table-responsive { overflow-y: auto; }
+.max-h-64 { max-height: 260px; }
+.bg-light-glass { background: rgba(241, 245, 249, 0.55); backdrop-filter: blur(4px); }
+
+/* 🏢 AGENCY LOGO DESIGN MANAGEMENT */
+.logo-wrapper {
+  width: 100%;
+  height: 75px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.agency-logo-img {
+  max-width: 100%;
+  max-height: 65px;
+  object-fit: contain;
+  filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.03));
+  transition: transform 0.25s ease-in-out;
+}
+
+.agency-logo-img:hover {
+  transform: scale(1.04);
+}
+
+/* โลโก้หน่วยงานในหน้าล็อกอิน */
+.login-logo-wrapper {
+  width: 100%;
+  height: 95px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-agency-logo-img {
+  max-width: 100%;
+  max-height: 85px;
+  object-fit: contain;
+  filter: drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.04));
+  transition: transform 0.25s ease-in-out;
+}
+
+.login-agency-logo-img:hover {
+  transform: scale(1.03);
+}
+
+/* 🎚️ ELEGANT SLIM SCROLLBARS (เปลี่ยนแถบเลื่อนให้มินิมอลพาสเทล) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(125, 160, 250, 0.25);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-pastel);
+}
+
+/* 🖨️ REPORT & PRINT OPTIMIZATION (มาตรฐานการพิมพ์ระเบียบข้อมูลสถิติ) */
+@media print {
+  #sidebar, 
+  .header-navbar, 
+  #action-control-group, 
+  .pagination, 
+  .btn-outline-secondary, 
+  .btn-outline-success, 
+  .btn-outline-danger,
+  .modal,
+  footer {
+    display: none !important;
+  }
+  #content-body { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  body { background-color: #fff; }
+}
+
+/* 📱 RESPONSIVE MOBILE HANDLERS */
+@media (max-width: 768px) {
+  #sidebar {
+    position: fixed;
+    z-index: 1050;
+    box-shadow: 4px 0 15px rgba(0,0,0,0.06);
+    margin-left: -260px;
+  }
+  #sidebar.active-mobile { margin-left: 0; }
+}

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ระบบเฝ้าระวังพัฒนาการและโภชนาการเด็ก</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="loader-overlay" class="loader-container">
+    <div class="spinner-border text-primary" role="status"></div>
+    <span class="ms-3 text-slate-700">กำลังยืนยันความปลอดภัยข้อมูล...</span>
+  </div>
+
+  <div id="login-container" class="container-fluid d-flex align-items-center justify-content-center min-vh-screen bg-login-pattern">
+    <div class="card login-card p-4 shadow-lg text-center">
+      <div class="brand-logo-area mb-2 d-flex flex-column align-items-center justify-content-center">
+        <div class="login-logo-wrapper">
+          <img src="https://lh3.googleusercontent.com/d/1nT4I_XyBwaClH6GMqc7Z5ma9ieY7polz" 
+               id="login-agency-logo" 
+               class="login-agency-logo-img" 
+               alt="Agency Login Logo"
+               onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/2813/2813190.png';">
+        </div>
+        <div class="text-primary-pastel mt-1">
+          <i class="fa-solid fa-shield-child fa-lg"></i>
+        </div>
+      </div>
+      <h3 class="font-bold text-slate-800 mb-1">เข้าสู่ระบบเฝ้าระวังเด็ก</h3>
+      <p class="text-xs text-muted mb-4">ระบบป้องกันข้อมูลส่วนบุคคลตามมาตรฐาน PDPA สาธารณสุข</p>
+      
+      <form id="form-login" onsubmit="executeLogin(event)">
+        <div class="form-floating mb-3">
+          <input type="text" class="form-control rounded-xl" id="input-username" placeholder="Username" required>
+          <label for="input-username"><i class="fa-solid fa-user me-2 text-muted"></i>ชื่อผู้ใช้งาน</label>
+        </div>
+        <div class="form-floating mb-4 position-relative">
+          <input type="password" class="form-control rounded-xl pe-5" id="input-password" placeholder="Password" required>
+          <label for="input-password"><i class="fa-solid fa-lock me-2 text-muted"></i>รหัสผ่านความปลอดภัย</label>
+          <button type="button" id="btn-toggle-password" class="btn position-absolute end-0 top-50 translate-middle-y me-2 border-0 bg-transparent text-muted z-3" onclick="togglePasswordVisibility()" style="padding: 0.375rem; margin-top: -1px;">
+            <i class="fa-solid fa-eye" id="eye-icon" style="font-size: 1.1rem; transition: color 0.2s;"></i>
+          </button>
+        </div>
+        <button type="submit" class="btn btn-primary-pastel w-full py-2.5 rounded-xl text-white font-medium shadow-sm">
+          <i class="fa-solid fa-right-to-bracket me-2"></i>ยืนยันตัวตนเข้าใช้งาน
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="main-app-container" class="main-app-layout hidden">
+    
+    <nav id="sidebar" class="sidebar-glass">
+      <div class="sidebar-header p-3 border-bottom text-center">
+        <div class="logo-wrapper mb-2 d-flex justify-content-center align-items-center">
+          <img src="https://lh3.googleusercontent.com/d/1nT4I_XyBwaClH6GMqc7Z5ma9ieY7polz" 
+               id="agency-logo" 
+               class="agency-logo-img" 
+               alt="Agency Logo"
+               onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/2813/2813190.png';">
+        </div>
+        <h5 class="font-bold text-primary mb-0"><i class="fa-solid fa-baby-carriage me-2"></i>Child Care</h5>
+        <span class="badge bg-secondary-pastel text-dark mt-1 text-xxs" id="user-role-badge">User Role</span>
+      </div>
+      <ul class="list-unstyled p-2 space-y-1">
+        <li>
+          <button onclick="changeView('dashboard')" id="menu-dashboard" class="sidebar-btn active">
+            <i class="fa-solid fa-chart-pie me-3"></i>หน้าสรุปภาพรวมแดชบอร์ด
+          </button>
+        </li>
+        <li>
+          <button onclick="changeView('crud')" id="menu-crud" class="sidebar-btn">
+            <i class="fa-solid fa-users-viewfinder me-3"></i>ระบบจัดการข้อมูลเด็ก
+          </button>
+        </li>
+        <li>
+          <button onclick="changeView('tracking')" id="menu-tracking" class="sidebar-btn">
+            <i class="fa-solid fa-heart-pulse me-3"></i>บันทึกติดตามเด็ก (อสม.)
+          </button>
+        </li>
+        <li class="pt-4 border-top mt-4">
+          <button onclick="executeLogout()" class="sidebar-btn text-danger hover:bg-danger/10">
+            <i class="fa-solid fa-power-off me-3"></i>ออกจากระบบปลอดภัย
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <div id="content-body" class="flex-grow-1 min-vh-screen d-flex flex-column overflow-x-hidden">
+      
+      <header class="header-navbar px-4 py-2 d-flex align-items-center justify-content-between shadow-sm bg-white">
+        <div class="d-flex align-items-center">
+          <button class="btn btn-sm btn-light border d-md-none me-2" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+          <span class="text-sm font-semibold text-slate-700" id="current-view-title">Dashboard</span>
+        </div>
+        <div class="user-profile-widget text-end">
+          <p class="text-xs font-bold text-slate-800 mb-0" id="header-user-fullname">กำลังโหลดข้อมูล...</p>
+          <p class="text-xxs text-primary mb-0" id="header-user-sub">สังกัดพิกัดพื้นที่ชุมชน</p>
+        </div>
+      </header>
+
+      <main class="p-4 flex-grow-1">
+        
+        <div id="view-dashboard" class="view-panel space-y-4">
+          <div class="row g-3">
+            <div class="col-6 col-md-3">
+              <div class="card card-pastel-blue shadow-sm border-0 p-3 rounded-2xl">
+                <p class="text-xs text-muted mb-1 font-medium">เด็กในการดูแลทั้งหมด</p>
+                <h2 class="font-bold text-slate-800" id="dash-card-total">0</h2>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card card-pastel-green shadow-sm border-0 p-3 rounded-2xl">
+                <p class="text-xs text-muted mb-1 font-medium">ประวัติการตรวจโภชนาการ</p>
+                <h2 class="font-bold text-slate-800" id="dash-card-tracked">0</h2>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card card-pastel-yellow shadow-sm border-0 p-3 rounded-2xl">
+                <p class="text-xs text-muted mb-1 font-medium">เคสต้องเฝ้าระวังพิเศษ (DSPM)</p>
+                <h2 class="font-bold text-danger" id="dash-card-delay">0</h2>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card card-pastel-purple shadow-sm border-0 p-3 rounded-2xl">
+                <p class="text-xs text-muted mb-1 font-medium">อัตราการเติบโตสมส่วน</p>
+                <h2 class="font-bold text-success" id="dash-card-normal">0</h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mt-1">
+            <div class="col-12 col-md-6">
+              <div class="card bg-white border-0 shadow-sm rounded-2xl p-4">
+                <h5 class="font-bold text-slate-700 mb-3 border-b pb-2"><i class="fa-solid fa-tree-city me-2 text-primary"></i>สถิติจำนวนเด็กแยกรายชุมชน</h5>
+                <div class="table-responsive max-h-64" id="dash-table-community"></div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6">
+              <div class="card bg-white border-0 shadow-sm rounded-2xl p-4">
+                <h5 class="font-bold text-slate-700 mb-3 border-b pb-2"><i class="fa-solid fa-map-location-dot me-2 text-success"></i>สถิติจำนวนเด็กแยกรายหมู่บ้าน</h5>
+                <div class="table-responsive max-h-64" id="dash-table-village"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mt-2">
+            <div class="col-12">
+              <div class="card bg-white border-0 shadow-sm rounded-2xl p-4">
+                <div class="d-flex justify-content-between align-items-center border-b pb-2 mb-3">
+                  <h5 class="font-bold text-slate-700 mb-0">
+                    <i class="fa-solid fa-clipboard-list me-2 text-primary-pastel"></i>ทะเบียนสรุปสถานะการติดตามเด็กรายบุคคลล่าสุด
+                  </h5>
+                  <span class="text-xxs text-muted">อัปเดตอัตโนมัติทันทีหลัง อสม. บันทึกข้อมูล</span>
+                </div>
+                <div class="table-responsive" style="max-height: 380px; overflow-y: auto;">
+                  <table class="table table-hover align-middle mb-0 text-sm">
+                    <thead class="table-light text-xs uppercase tracking-wider sticky-top">
+                      <tr>
+                        <th>PID</th>
+                        <th>ชื่อ-นามสกุล</th>
+                        <th>พิกัดพื้นที่</th>
+                        <th>สัดส่วนปัจจุบัน</th>
+                        <th>ภาวะโภชนาการ</th>
+                        <th>พัฒนาการ DSPM</th>
+                        <th>อสม. ผู้ติดตาม</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-summary-table-rows">
+                      <tr><td colspan="7" class="text-center py-3 text-muted">กำลังประมวลผลข้อมูลสถานะความปลอดภัยรายคน...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-crud" class="view-panel hidden space-y-3">
+          <div class="card bg-white border-0 shadow-sm rounded-2xl p-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+              <div class="position-relative max-w-sm flex-grow-1">
+                <i class="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-3 text-muted text-xs"></i>
+                <input type="text" id="table-search" oninput="triggerRealtimeSearch()" class="form-control rounded-xl ps-5 text-sm" placeholder="ค้นหาตามชื่อ, PID, หรือพื้นที่ชุมชน...">
+              </div>
+              <div class="d-flex flex-wrap gap-2" id="action-control-group"></div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-1 mb-2">
+              <button onclick="exportData('print')" class="btn btn-xs btn-outline-secondary"><i class="fa-solid fa-print me-1"></i>พิมพ์</button>
+              <button onclick="exportData('excel')" class="btn btn-xs btn-outline-success"><i class="fa-solid fa-file-excel me-1"></i>Excel</button>
+              <button onclick="exportData('pdf')" class="btn btn-xs btn-outline-danger"><i class="fa-solid fa-file-pdf me-1"></i>PDF</button>
+            </div>
+
+            <div class="table-responsive rounded-xl border">
+              <table class="table table-hover align-middle mb-0 text-sm" id="main-child-table">
+                <thead class="table-light text-xs uppercase tracking-wider">
+                  <tr>
+                    <th onclick="sortTable(0)" class="pointer">PID <i class="fa-solid fa-sort text-muted ms-1 text-xxs"></i></th>
+                    <th onclick="sortTable(1)" class="pointer">ชื่อ-นามสกุล <i class="fa-solid fa-sort text-muted ms-1 text-xxs"></i></th>
+                    <th onclick="sortTable(2)" class="pointer">พื้นที่ (หมู่/ชุมชน) <i class="fa-solid fa-sort text-muted ms-1 text-xxs"></i></th>
+                    <th>อายุ (เดือน)</th>
+                    <th>โภชนาการเดิม</th>
+                    <th class="text-center">การจัดการข้อมูล</th>
+                  </tr>
+                </thead>
+                <tbody id="child-table-rows">
+                  <tr><td colspan="6" class="text-center py-4 text-muted">กำลังดึงข้อมูลระบบโปรไฟล์...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3 text-xs">
+              <span class="text-muted" id="table-pagination-info">แสดงรายการ 0 ถึง 0 จากทั้งหมด 0 คน</span>
+              <nav>
+                <ul class="pagination pagination-sm mb-0" id="pagination-nav-container"></ul>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        <div id="view-tracking" class="view-panel hidden max-w-xl mx-auto">
+          <div class="card bg-white border-0 shadow-sm rounded-2xl p-4 space-y-4 border-t-4 border-primary-pastel">
+            <div>
+              <h4 class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-stethoscope me-2 text-primary"></i>บันทึกผลการติดตามความก้าวหน้าเด็ก</h4>
+              <p class="text-xs text-muted">สำหรับ อสม. ลงพื้นที่ตรวจสุขภาพและชั่งวัดพัฒนาการรายไตรมาส</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">กรุณาเลือกเด็กในการติดตาม</label>
+              <select id="track-select-child" onchange="loadChildMetaForTracking()" class="form-select rounded-xl text-sm font-medium">
+                <option value="">-- ดึงรายชื่อเด็กแยกตามสิทธิ์เป้าหมาย --</option>
+              </select>
+            </div>
+
+            <div id="track-meta-card" class="bg-light-glass p-3 rounded-xl space-y-2 hidden border">
+              <div class="d-flex justify-content-between">
+                <span class="text-xs font-bold text-slate-700" id="tm-name">...</span>
+                <span class="badge bg-primary text-white" id="tm-addr">...</span>
+              </div>
+              <p class="text-xxs text-muted mb-1">สถิติเดิมในระบบล่าสุด: น้ำหนัก <span id="tm-w">0</span> กก. / ส่วนสูง <span id="tm-h">0</span> ซม. / สภาวะ: <span id="tm-status" class="text-primary font-bold">...</span></p>
+            </div>
+
+            <form id="form-tracking-log" onsubmit="executeSaveTracking(event)" class="space-y-4 hidden">
+              <div class="row g-3">
+                <div class="col-6">
+                  <label class="block text-xs font-bold text-slate-600 mb-1">น้ำหนักใหม่ (กก.)</label>
+                  <input type="number" step="0.1" required name="น้ำหนักใหม่" class="form-control rounded-xl text-sm">
+                </div>
+                <div class="col-6">
+                  <label class="block text-xs font-bold text-slate-600 mb-1">ส่วนสูงใหม่ (ซม.)</label>
+                  <input type="number" step="0.1" required name="ส่วนสูงใหม่" class="form-control rounded-xl text-sm">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">รอบอายุที่ตรวจประเมินพัฒนาการ</label>
+                <select name="รอบอายุประเมิน" id="track-round-select" class="form-select rounded-xl text-sm">
+                  <option value="9 เดือน">รอบอายุประเมิน 9 เดือน</option>
+                  <option value="18 เดือน">รอบอายุประเมิน 18 เดือน</option>
+                  <option value="30 เดือน">รอบอายุประเมิน 30 เดือน</option>
+                  <option value="42 เดือน">รอบอายุประเมิน 42 เดือน</option>
+                  <option value="60 เดือน">รอบอายุประเมิน 60 เดือน</option>
+                </select>
+              </div>
+
+              <div class="space-y-3 pt-2">
+                <h5 class="text-xs font-bold text-slate-500 uppercase tracking-wider border-bottom pb-1">ผลประเมินรายด้านมาตรฐาน DSPM</h5>
+  
+                <div class="dspm-row border-b pb-2 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div class="flex-grow-1" style="max-width: 65%;">
+                      <span class="text-sm text-slate-700 font-bold d-block">1. ด้านกล้ามเนื้อมัดใหญ่ (GM)</span>
+                      <p id="guide-GM" class="text-xs text-muted mb-0 mt-1 italic text-secondary">กำลังโหลดคู่มือเกณฑ์ประเมิน...</p>
+                    </div>
+                    <div class="btn-group btn-group-sm rounded-lg overflow-hidden border align-self-center">
+                      <button type="button" onclick="toggleDspmSwitch('GM', 'ผ่าน')" id="sw-GM-pass" class="btn btn-success text-xxs px-3">ผ่าน</button>
+                      <button type="button" onclick="toggleDspmSwitch('GM', 'ไม่ผ่าน')" id="sw-GM-fail" class="btn btn-outline-secondary text-xxs px-3">ไม่ผ่าน</button>
+                    </div>
+                  </div>
+                  <input type="hidden" id="val-GM-status" name="GM_ผล" value="ผ่าน">
+                  <textarea id="val-GM-note" name="GM_หมายเหตุ" placeholder="ระบุเหตุผลข้อที่ไม่ผ่าน..." class="form-control text-xs mt-2 hidden bg-danger/5" rows="1"></textarea>
+                </div>
+
+                <div class="dspm-row border-b pb-2 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div class="flex-grow-1" style="max-width: 65%;">
+                      <span class="text-sm text-slate-700 font-bold d-block">2. ด้านกล้ามเนื้อมัดเล็ก (FM)</span>
+                      <p id="guide-FM" class="text-xs text-muted mb-0 mt-1 italic text-secondary">กำลังโหลดคู่มือเกณฑ์ประเมิน...</p>
+                    </div>
+                    <div class="btn-group btn-group-sm rounded-lg overflow-hidden border align-self-center">
+                      <button type="button" onclick="toggleDspmSwitch('FM', 'ผ่าน')" id="sw-FM-pass" class="btn btn-success text-xxs px-3">ผ่าน</button>
+                      <button type="button" onclick="toggleDspmSwitch('FM', 'ไม่ผ่าน')" id="sw-FM-fail" class="btn btn-outline-secondary text-xxs px-3">ไม่ผ่าน</button>
+                    </div>
+                  </div>
+                  <input type="hidden" id="val-FM-status" name="FM_ผล" value="ผ่าน">
+                  <textarea id="val-FM-note" name="FM_หมายเหตุ" placeholder="ระบุเหตุผลข้อที่ไม่ผ่าน..." class="form-control text-xs mt-2 hidden bg-danger/5" rows="1"></textarea>
+                </div>
+
+                <div class="dspm-row border-b pb-2 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div class="flex-grow-1" style="max-width: 65%;">
+                      <span class="text-sm text-slate-700 font-bold d-block">3. ด้านการเข้าใจภาษา (RL)</span>
+                      <p id="guide-RL" class="text-xs text-muted mb-0 mt-1 italic text-secondary">กำลังโหลดคู่มือเกณฑ์ประเมิน...</p>
+                    </div>
+                    <div class="btn-group btn-group-sm rounded-lg overflow-hidden border align-self-center">
+                      <button type="button" onclick="toggleDspmSwitch('RL', 'ผ่าน')" id="sw-RL-pass" class="btn btn-success text-xxs px-3">ผ่าน</button>
+                      <button type="button" onclick="toggleDspmSwitch('RL', 'ไม่ผ่าน')" id="sw-RL-fail" class="btn btn-outline-secondary text-xxs px-3">ไม่ผ่าน</button>
+                    </div>
+                  </div>
+                  <input type="hidden" id="val-RL-status" name="RL_ผล" value="ผ่าน">
+                  <textarea id="val-RL-note" name="RL_หมายเหตุ" placeholder="ระบุเหตุผลข้อที่ไม่ผ่าน..." class="form-control text-xs mt-2 hidden bg-danger/5" rows="1"></textarea>
+                </div>
+
+                <div class="dspm-row border-b pb-2 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div class="flex-grow-1" style="max-width: 65%;">
+                      <span class="text-sm text-slate-700 font-bold d-block">4. ด้านการใช้ภาษา (EL)</span>
+                      <p id="guide-EL" class="text-xs text-muted mb-0 mt-1 italic text-secondary">กำลังโหลดคู่มือเกณฑ์ประเมิน...</p>
+                    </div>
+                    <div class="btn-group btn-group-sm rounded-lg overflow-hidden border align-self-center">
+                      <button type="button" onclick="toggleDspmSwitch('EL', 'ผ่าน')" id="sw-EL-pass" class="btn btn-success text-xxs px-3">ผ่าน</button>
+                      <button type="button" onclick="toggleDspmSwitch('EL', 'ไม่ผ่าน')" id="sw-EL-fail" class="btn btn-outline-secondary text-xxs px-3">ไม่ผ่าน</button>
+                    </div>
+                  </div>
+                  <input type="hidden" id="val-EL-status" name="EL_ผล" value="ผ่าน">
+                  <textarea id="val-EL-note" name="EL_หมายเหตุ" placeholder="ระบุเหตุผลข้อที่ไม่ผ่าน..." class="form-control text-xs mt-2 hidden bg-danger/5" rows="1"></textarea>
+                </div>
+
+                <div class="dspm-row border-b pb-2 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div class="flex-grow-1" style="max-width: 65%;">
+                      <span class="text-sm text-slate-700 font-bold d-block">5. ด้านช่วยเหลือตนเอง/สังคม (PS)</span>
+                      <p id="guide-PS" class="text-xs text-muted mb-0 mt-1 italic text-secondary">กำลังโหลดคู่มือเกณฑ์ประเมิน...</p>
+                    </div>
+                    <div class="btn-group btn-group-sm rounded-lg overflow-hidden border align-self-center">
+                      <button type="button" onclick="toggleDspmSwitch('PS', 'ผ่าน')" id="sw-PS-pass" class="btn btn-success text-xxs px-3">ผ่าน</button>
+                      <button type="button" onclick="toggleDspmSwitch('PS', 'ไม่ผ่าน')" id="sw-PS-fail" class="btn btn-outline-secondary text-xxs px-3">ไม่ผ่าน</button>
+                    </div>
+                  </div>
+                  <input type="hidden" id="val-PS-status" name="PS_ผล" value="ผ่าน">
+                  <textarea id="val-PS-note" name="PS_หมายเหตุ" placeholder="ระบุเหตุผลข้อที่ไม่ผ่าน..." class="form-control text-xs mt-2 hidden bg-danger/5" rows="1"></textarea>
+                </div>
+              </div>
+
+              <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 space-y-3 mt-1">
+                <div class="d-flex justify-content-between align-items-center border-b pb-2">
+                  <h5 class="text-sm font-semibold text-slate-700 mb-0"><i class="fa-solid fa-syringe me-2 text-info"></i>ประวัติและบันทึกการได้รับวัคซีน (EPI)</h5>
+                  <button type="button" class="btn btn-xs btn-outline-info rounded-xl" onclick="openAddVaccineModal()"><i class="fa-solid fa-plus me-1"></i>บันทึกวัคซีนเพิ่ม</button>
+                </div>
+                <div id="vaccine-timeline-container" class="space-y-2 max-h-48 overflow-y-auto pt-1">
+                  <p class="text-xxs text-muted text-center py-2">ยังไม่มีประวัติการบันทึกวัคซีนในระบบ</p>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-dark w-full py-2.5 rounded-xl shadow-sm text-sm">
+                <i class="fa-solid fa-floppy-disk me-2"></i>บันทึกรายงานความเคลื่อนไหว อสม.
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </main>
+
+      <footer class="text-center py-2 text-muted border-top bg-light text-xxs">
+        © Child Care 2026 Ver.5.0.1 ปลอดภัย มั่นใจ PDPA Compliant | Design & Developed by Apiwat Meethong
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-child-form" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-2xl">
+        <div class="modal-header bg-slate-50">
+          <h5 class="modal-title font-bold text-slate-700 text-base" id="modal-title-action">เพิ่มรายการข้อมูลเด็ก</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="form-upsert-child" onsubmit="executeSaveChild(event)">
+          <div class="modal-body p-4 space-y-3">
+            <div>
+              <label class="form-label text-xs font-bold">เลขบัตรประจำตัวประชาชน / PID (หลัก)</label>
+              <input type="text" name="PID" id="input-pid" required class="form-control rounded-xl text-sm" placeholder="โปรดระบุ PID ป้องกันข้อมูลซ้ำ">
+            </div>
+            <div>
+              <label class="form-label text-xs font-bold">ชื่อ - นามสกุล เด็ก</label>
+              <input type="text" name="ชื่อ-นามสกุล" id="input-name" required class="form-control rounded-xl text-sm">
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label text-xs font-bold">เพศ</label>
+                <select name="เพศ" id="input-gender" class="form-select rounded-xl text-sm">
+                  <option value="ชาย">ชาย</option>
+                  <option value="หญิง">หญิง</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label text-xs font-bold">อายุ (เดือน)</label>
+                <input type="number" name="อายุ (เดือน)" id="input-age" required class="form-control rounded-xl text-sm">
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-4">
+                <label class="form-label text-xs font-bold">หมู่ที่</label>
+                <input type="text" name="หมู่" id="input-moo" required class="form-control rounded-xl text-sm">
+              </div>
+              <div class="col-8">
+                <label class="form-label text-xs font-bold">บ้านเลขที่</label>
+                <input type="text" name="บ้านเลขที่" id="input-addr" required class="form-control rounded-xl text-sm">
+              </div>
+            </div>
+            <div>
+              <label class="form-label text-xs font-bold">ชื่อชุมชนสังกัด</label>
+              <input type="text" name="ชุมชน" id="input-community" required class="form-control rounded-xl text-sm" placeholder="ระบุชุมชนสังกัด">
+            </div>
+            <div class="row g-2 pt-2 border-t bg-light p-2 rounded-xl">
+              <div class="col-4">
+                <label class="form-label text-xxs font-bold text-slate-500">น้ำหนักต่ออายุ</label>
+                <input type="text" name="น้ำหนักต่ออายุ" id="input-na" class="form-control rounded-lg text-xs bg-white">
+              </div>
+              <div class="col-4">
+                <label class="form-label text-xxs font-bold text-slate-500">ส่วนสูงต่ออายุ</label>
+                <input type="text" name="ส่วนสูงต่ออายุ" id="input-sa" class="form-control rounded-lg text-xs bg-white">
+              </div>
+              <div class="col-4">
+                <label class="form-label text-xxs font-bold text-slate-500">น้ำหนักต่อส่วนสูง</label>
+                <input type="text" name="น้ำหนักต่อส่วนสูง" id="input-ns" class="form-control rounded-lg text-xs bg-white">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-slate-50">
+            <button type="button" class="btn btn-sm btn-secondary rounded-xl" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="submit" class="btn btn-sm btn-primary-pastel rounded-xl text-white">บันทึกยืนยันข้อมูล</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="modal-vaccine-form" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow-lg rounded-2xl">
+        <div class="modal-header bg-slate-50 py-2 px-3">
+          <h6 class="modal-title font-bold text-slate-700 text-sm">บันทึกวัคซีนที่เด็กได้รับ</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="form-add-vaccine" onsubmit="executeSaveVaccine(event)">
+          <div class="modal-body p-3 space-y-2">
+            <!-- คัดลอกชุดนี้ไปวางแทนที่ช่องเลือก รอบอายุที่ควรได้รับ เดิมใน Index.html -->
+              <div>
+                <label class="block text-xxs font-bold text-slate-500 mb-1">รอบอายุที่ควรได้รับ</label>
+               <select name="รอบอายุที่ควรได้รับ" id="v-input-round" required class="form-select form-select-sm rounded-xl text-xs">
+                <option value="แรกเกิด">แรกเกิด</option>
+                <option value="2 เดือน">2 เดือน</option>
+                <option value="4 เดือน">4 เดือน</option>
+                <option value="6 เดือน">6 เดือน</option>
+                <option value="9 เดือน">9 เดือน</option>
+                <option value="1 ปี">1 ปี</option>
+                <option value="1.6 ปี">1.6 ปี</option>
+                <option value="2.6 ปี">2.6 ปี</option>
+                <option value="4 ปี">4 ปี</option>
+                </select>
+              </div>
+            <div>
+              <label class="block text-xxs font-bold text-slate-500 mb-1">ชื่อวัคซีน (ชนิด/เข็ม)</label>
+              <input type="text" name="ชื่อวัคซีน" id="v-input-name" required class="form-control form-control-sm rounded-xl text-xs" placeholder="เช่น BCG, DTP-HB1, MMR1">
+            </div>
+            <div>
+              <label class="block text-xxs font-bold text-slate-500 mb-1">วันที่รับวัคซีนจริง</label>
+              <input type="date" name="วันที่ฉีด" id="v-input-date" required class="form-control form-control-sm rounded-xl text-xs">
+            </div>
+            <div>
+              <label class="block text-xxs font-bold text-slate-500 mb-1">สถานที่รับวัคซีน</label>
+              <input type="text" name="สถานที่ฉีด" id="v-input-place" class="form-control form-control-sm rounded-xl text-xs" placeholder="ศบส.บ้านโทกหัวช้าง">
+            </div>
+          </div>
+          <div class="modal-footer bg-slate-50 py-1 px-3">
+            <button type="button" class="btn btn-xs btn-secondary rounded-xl" data-bs-dismiss="modal">ปิด</button>
+            <button type="submit" class="btn btn-xs btn-info text-white rounded-xl">บันทึกประวัติ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.0/dist/sweetalert2.all.min.js"></script>
+  <script src="script.js"></script>
+  
+</body>
+</html>
